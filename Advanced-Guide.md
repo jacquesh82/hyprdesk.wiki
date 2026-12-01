@@ -1,4 +1,4 @@
-> Generated from [`docs/ADVANCED.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/docs/ADVANCED.md) at v0.3.0. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/ADVANCED.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/ADVANCED.md) at v0.3.1. Edit it in the repository: this page is rewritten at each release.
 
 # hyprdesk — advanced guide
 
@@ -295,7 +295,7 @@ already holds it, so your existing setup stays in charge.
 | Service | How | If another one is running |
 |---|---|---|
 | Wallpaper | native (replaces hyprpaper) | — |
-| Notifications | native `org.freedesktop.Notifications` 1.2 daemon (bubbles, history, Do Not Disturb) | name taken with `DoNotQueue`: mako, dunst, swaync… keep it |
+| Notifications | native `org.freedesktop.Notifications` 1.2 daemon (bubbles, history, Do Not Disturb, Focus modes; `Inhibit`/`UnInhibit`/`Inhibited` KDE extension) | name taken with `DoNotQueue`: mako, dunst, swaync… keep it |
 | Tray | native StatusNotifierItem host, `dbusmenu` menus rendered natively | — |
 | polkit agent | native, speaks to `polkit-agent-helper-1`, in its own process without Lua (`hyprdesk-polkit`, supervised by the daemon) | the existing agent stays |
 | Lock screen | native (`ext-session-lock-v1`, PAM, optional fprintd) | — |
@@ -310,7 +310,7 @@ already holds it, so your existing setup stays in charge.
 
 `hyprdesk doctor` lists every external tool, what depends on it, and the
 package that provides it. The list comes from
-[`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/packaging/dependances.tsv), the one table
+[`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/packaging/dependances.tsv), the one table
 the install and update scripts read and the packages follow. A missing tool never prevents startup: only the
 feature that relies on it stays inactive. When a service is held elsewhere,
 Settings offers a ready-made request so the assistant can find where it is
@@ -485,6 +485,11 @@ carries its name, type (file, folder, link), path and size.
   (shipped in `assets/`) to index at login. `hyprdesk index query <word>
   [--json]`, `index status` and `index rebuild` drive it from a terminal —
   and agents (LYRA, MCP clients) see those commands in `hyprdesk context`.
+  Idle for 10 minutes, the index is unloaded from memory (`status`: phase
+  `decharge`, last file count) and reloaded on the next query; `query` waits
+  for it and never answers "no results" for a search it could not run (index
+  still loading or first scan: a message on stderr, exit code 75). A
+  periodic rescan keeps serving the index in memory.
   Started by hyprdesk, the daemon exits with it (snapshot saved), is taken
   over by the next hyprdesk after a `daemon --replace`, and replaced when
   its binary was reinstalled; at startup it stops any other index daemon of
@@ -517,7 +522,7 @@ name, a number, a list, or `"*"`.
 | Workspaces and layouts | `workspaces` (1 to 30, or `false`), `workspace_monitors`, `layout` (`dwindle`, `master`, `scrolling`, `monocle`, `grid`, `columns`, `rows`, `centered`, `lua:<name>`), `layout_workspaces`, `dwindle`, `master`, `scrolling` |
 | Keys | `keys = { toggle, launcher, hide, settings, lock, leave, switch, search, search_desktop, overview, media, take }` (`false` disables a key; `search` is `SUPER + R`; `search_desktop` replaces it on the full desktop; `take` lists `hyprland.lua` combinations hyprdesk unbinds and uses — given back when removed), `suspend_binds`, `overview_command` (a Hyprland plugin's overview, such as hyprexpo or Hyprspace; otherwise hyprdesk's switcher, which stays open until you click, press Enter or Escape) |
 | Session | `autostart`, `clipboard_history`, `index_paths` (roots of the `:f` file index; default: home and mounted volumes), `index_exclude` (folder names skipped, on top of the defaults), `index_interval` (safety rescan, seconds), `index_max_watches` (inotify watch cap; 0: half the kernel limit), `index_resources` (`minimal`, `low` by default, `normal`: threads, CPU and disk priority of the index daemon), `index_autostart` (index daemon started with hyprdesk; `false`: on the first `:f`), `idle_manage`, `idle_dim`, `idle_lock`, `idle_dpms`, `idle_suspend`, `idle_wake_volume` (screens turned off by `hyprdesk screens-off` come back on when the volume changes), `lock_fingerprint`, `update_commands` |
-| Screens | `screen_zones` (screens split into zones), `screen_colors` (brightness, contrast, gamma and channels of each screen), `panorama` (strip screens and their pages: see [`PANORAMA.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/docs/PANORAMA.md), in French) |
+| Screens | `screen_zones` (screens split into zones), `screen_colors` (brightness, contrast, gamma and channels of each screen), `panorama` (strip screens and their pages: see [`PANORAMA.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/PANORAMA.md), in French) |
 | Plugins | `plugin_options = { [plugin] = { option = value } }`: defaults for every instance |
 | Interface | `language` (`"auto"`/`"fr"`/`"en"`), `advanced_settings`, `tour_seen` |
 
@@ -716,7 +721,7 @@ bash scripts/package.sh             # .deb, .rpm and Arch packages (nfpm), built
 - Interface strings: French is the source language and serves as the key, as
   in gettext, and `locales/en.toml` holds the English catalog. The
   `catalogue_complet` test fails if any marked string has no translation.
-- Visual language and motion rules: [`DESIGN.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/DESIGN.md) (in French).
+- Visual language and motion rules: [`DESIGN.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/DESIGN.md) (in French).
   The default interface font is
   [Mindlog](https://github.com/jacquesh82/mindlog.fonts), embedded in the
   binary, so no Fontconfig cache is needed. Five weights, from Light to Bold.

@@ -48,16 +48,16 @@ To build the repository as it stands instead of the release, use
 
 ## Release packages
 
-| Distribution              | 0.3.0 package |
+| Distribution              | 0.3.1 package |
 | ------------------------- | ------------- |
-| Debian, Ubuntu (amd64)    | [hyprdesk_0.3.0-1_amd64.deb](https://github.com/jacquesh82/hyprdesk/releases/download/v0.3.0/hyprdesk_0.3.0-1_amd64.deb) |
-| Fedora, openSUSE (x86_64) | [hyprdesk-0.3.0-1.x86_64.rpm](https://github.com/jacquesh82/hyprdesk/releases/download/v0.3.0/hyprdesk-0.3.0-1.x86_64.rpm) |
-| Arch Linux (x86_64)       | [hyprdesk-0.3.0-1-x86_64.pkg.tar.zst](https://github.com/jacquesh82/hyprdesk/releases/download/v0.3.0/hyprdesk-0.3.0-1-x86_64.pkg.tar.zst) |
+| Debian, Ubuntu (amd64)    | [hyprdesk_0.3.1-1_amd64.deb](https://github.com/jacquesh82/hyprdesk/releases/download/v0.3.1/hyprdesk_0.3.1-1_amd64.deb) |
+| Fedora, openSUSE (x86_64) | [hyprdesk-0.3.1-1.x86_64.rpm](https://github.com/jacquesh82/hyprdesk/releases/download/v0.3.1/hyprdesk-0.3.1-1.x86_64.rpm) |
+| Arch Linux (x86_64)       | [hyprdesk-0.3.1-1-x86_64.pkg.tar.zst](https://github.com/jacquesh82/hyprdesk/releases/download/v0.3.1/hyprdesk-0.3.1-1-x86_64.pkg.tar.zst) |
 
 Each release also carries `SHA256SUMS`, its Sigstore signature
 (`SHA256SUMS.sigstore.json`) and a CycloneDX bill of materials
 (`hyprdesk.cdx.json`); the installer checks the signature before installing.
-On Arch, [`packaging/arch/PKGBUILD`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/packaging/arch/PKGBUILD)
+On Arch, [`packaging/arch/PKGBUILD`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/packaging/arch/PKGBUILD)
 builds the release tag with `makepkg -si`. hyprdesk is not on the AUR yet.
 
 ### What gets installed
@@ -89,7 +89,7 @@ A missing program only turns off its own feature. The installer and
 | `tesseract` | Live Text (OCR)                | `tesseract`         | `tesseract-ocr`    | `tesseract`        | `tesseract-ocr` |
 | `soffice`   | Quick Look of office documents | `libreoffice-fresh` | `libreoffice-core` | `libreoffice-core` | `libreoffice`   |
 
-The full list is [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/packaging/dependances.tsv).
+The full list is [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/packaging/dependances.tsv).
 
 ## Components on their own
 
@@ -99,13 +99,13 @@ package is already installed (it provides them all).
 
 | Component | Folder | Notes |
 | --- | --- | --- |
-| HyprFiles | [`packaging/hyprfiles/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/hyprfiles) | `makepkg -si` on Arch, or `install.sh` after `cargo build --release --locked -p hyprdesk-scout` |
-| HyprTerm | [`packaging/hyprterm/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/hyprterm) | Same, with `-p hyprdesk-term` |
-| Lock screen | [`packaging/lock/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/lock) | Default colours and wallpaper; prints the `hl.bind` and `hypridle` lines to add |
-| Login screen | [`packaging/greeter/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/greeter) | greetd, PAM, and the switch at next boot (`--no-enable` skips it) |
-| Polkit agent | [`packaging/polkit/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/polkit) | Its own user service |
-| Theme engine | [`packaging/theme-engine/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/theme-engine) | A command line, no Lua, no iced |
-| Portal | [`packaging/portal/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.0/packaging/portal) | Every dialog at the default theme; only Wallpaper needs the desktop |
+| HyprFiles | [`packaging/hyprfiles/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/hyprfiles) | `makepkg -si` on Arch, or `install.sh` after `cargo build --release --locked -p hyprdesk-scout` |
+| HyprTerm | [`packaging/hyprterm/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/hyprterm) | Same, with `-p hyprdesk-term` |
+| Lock screen | [`packaging/lock/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/lock) | Default colours and wallpaper; prints the `hl.bind` and `hypridle` lines to add |
+| Login screen | [`packaging/greeter/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/greeter) | greetd, PAM, and the switch at next boot (`--no-enable` skips it) |
+| Polkit agent | [`packaging/polkit/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/polkit) | Its own user service |
+| Theme engine | [`packaging/theme-engine/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/theme-engine) | A command line, no Lua, no iced |
+| Portal | [`packaging/portal/`](https://github.com/jacquesh82/hyprdesk/tree/v0.3.1/packaging/portal) | Every dialog at the default theme; only Wallpaper needs the desktop |
 
 HyprFiles, HyprTerm and HyprIndex also have their own repositories with
 packaging and releases: [hyprfiles](https://github.com/jacquesh82/hyprfiles),

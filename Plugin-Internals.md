@@ -1,8 +1,8 @@
-> Generated from [`docs/PLUGINS.en.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/docs/PLUGINS.en.md) at v0.3.0. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/PLUGINS.en.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/PLUGINS.en.md) at v0.3.1. Edit it in the repository: this page is rewritten at each release.
 
 # Design — packages, widgets and launcher
 
-*[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.0/docs/PLUGINS.md)*
+*[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/PLUGINS.md)*
 
 hyprdesk is split into **packages**: each configurable feature (desktop,
 icons, launcher, wallpaper, widgets, bar, screens, workspaces, effects) is a
@@ -609,8 +609,8 @@ narrow drawer: as pills above the page.
 The macOS System Settings panes hyprdesk does not have yet stand at their
 place in the navigation, announced as “to come” (common body
 `plugins::a_venir`: the banner “This pane arrives in a future release of
-hyprdesk” and the list of what the pane will cover): `focus` (Focus) and
-`screentime` (Screen Time) in Power & Notifications, `accessibility`
+hyprdesk” and the list of what the pane will cover): `screentime` (Screen
+Time) in Power & Notifications, `accessibility`
 (Accessibility),
 `privacy` (Privacy & Security), `screensaver` (Screen Saver) in Displays &
 wallpaper, `users` (Users & Groups) and `accounts` (Internet Accounts) in
@@ -618,7 +618,7 @@ Lock & accounts, `printers` (Printers & Scanners). Each will be filled in a
 future release: the package module replaces the `a_venir` call with its real
 page.
 
-“Advanced settings” (drawer header, key `advanced_settings`): checked, everything
+“Advanced settings” (at the foot of the drawer navigation, once for every package; key `advanced_settings`): checked, everything
 is shown; unchecked, only the essentials. Hidden then: the packages of
 `ADVANCED_ONLY`, the tabs of `ADVANCED_TABS`, and the fields a view wraps in
 `self.adv(…)`. Nothing is removed from the configuration: only the display

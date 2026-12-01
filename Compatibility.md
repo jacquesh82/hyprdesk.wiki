@@ -10,7 +10,7 @@
 
 ## Distributions
 
-| Distribution | Package manager | 0.3.0 release package |
+| Distribution | Package manager | 0.3.1 release package |
 | --- | --- | --- |
 | Arch Linux | pacman | `.pkg.tar.zst` (x86_64), or `makepkg -si` with the PKGBUILD |
 | Debian, Ubuntu | apt | `.deb` (amd64) |
@@ -33,7 +33,8 @@ Ubuntu by the CI. hyprdesk is not on the AUR yet.
 ## freedesktop.org standards
 
 Wherever hyprdesk can serve a freedesktop interface, it is the default:
-notifications (`org.freedesktop.Notifications`), the tray
+notifications (`org.freedesktop.Notifications`, with the `Inhibit` /
+`Inhibited` extension so an application can ask for silence), the tray
 (`org.kde.StatusNotifierWatcher`), the polkit agent, the Secret Service
 (`org.freedesktop.secrets`, through myMFA), accessibility (`org.a11y.Bus`),
 the portals, default apps (`hyprdesk-mimeapps.list`) and XDG autostart.
