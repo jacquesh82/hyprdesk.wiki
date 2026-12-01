@@ -1,8 +1,8 @@
-> Generated from [`docs/GUIDE.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/GUIDE.md) at v0.3.1. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/GUIDE.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/GUIDE.md) at v0.3.2. Edit it in the repository: this page is rewritten at each release.
 
 # hyprdesk user guide
 
-[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/GUIDE.fr.md) · [Back to the README](Home)
+[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/GUIDE.fr.md) · [Back to the README](Home)
 
 This guide covers each hyprdesk feature in detail. For the architecture and
 the full list of configuration keys, see the [advanced guide](Advanced-Guide).
@@ -124,7 +124,7 @@ mark.
 
 Optional dependencies (screenshots, OCR, Quick Look with mpv, Firefox or
 LibreOffice, backup with restic, KDE Connect, printing with CUPS…) come from
-one table, [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/packaging/dependances.tsv): the
+one table, [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/packaging/dependances.tsv): the
 feature, the package on Arch, Debian/Ubuntu, Fedora and openSUSE, and what is
 probed. The installer's "Optional dependencies" step offers the missing ones
 (`--optional-deps ask|all|none`), `update.sh` offers those still missing after
@@ -193,7 +193,7 @@ The installer can install missing build dependencies and use rustup in
 
 ### Integrations
 
-- **LYRA** is built from [mindlog.hyprland_tools](https://github.com/jacquesh82/mindlog.hyprland_tools). The installer builds the release that ships with this version of hyprdesk ([`scripts/versions.sh`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/scripts/versions.sh)). Set `HYPRDESK_LYRA_SRC` to use a local checkout or `HYPRDESK_LYRA_REF` to select another tag or branch (`main` follows development).
+- **LYRA** is built from [mindlog.hyprland_tools](https://github.com/jacquesh82/mindlog.hyprland_tools). The installer builds the release that ships with this version of hyprdesk ([`scripts/versions.sh`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/scripts/versions.sh)). Set `HYPRDESK_LYRA_SRC` to use a local checkout or `HYPRDESK_LYRA_REF` to select another tag or branch (`main` follows development).
 - **myMFA** provides a keyring for passwords and 2FA codes. Set `HYPRDESK_MYMFA_SRC` to use a local checkout of [mindlog.mymfa.clients](https://github.com/lelabnet-creator/mindlog.mymfa.clients) or `HYPRDESK_MYMFA_REF` to select another tag or branch than the Linux client release in `scripts/versions.sh`. If the installer cannot access the repository, it logs the reason and continues.
 - **Hyprbars** adds minimize, maximize, and close buttons in full desktop mode. The installer builds it with `hyprpm` against the running Hyprland version. The updater rebuilds it when that version changes.
 
@@ -355,6 +355,20 @@ Silence, critical ones excepted; it ends with `UnInhibit` or when the
 application leaves the bus, and the summary of what was held then shows. The
 Silence tile and Settings → Focus say who holds it. `Inhibited` is also true
 during Silence and Focus modes: an application can follow it.
+
+Screen Time (Settings → Screen Time, Power & Notifications group) shows the
+time spent today, hour by hour and application by application, and the week.
+The application is the active window's, named by its Hyprland class — its
+Wayland `app_id`, which is its desktop entry id: Settings take its name and
+icon from the entry. Time stops after a minute of inactivity, as the
+compositor reports it (`ext-idle-notify-v1`, which honours idle inhibitors: a
+playing video counts), and while the session is locked. Recording follows
+`org.gnome.desktop.privacy remember-app-usage`; the data stays on the
+computer (`~/.local/state/hyprdesk/temps-ecran`, 30 days) and *Clear history*
+removes it. *Break reminder* (20 to 90 minutes of activity; five minutes away
+count as a break) and *Daily limit* send a notification through
+`org.freedesktop.Notifications`, whichever daemon holds it; nothing is
+blocked.
 
 When Silence ends — at its deadline or when you turn it off — a hyprdesk bubble
 sums up what it held: "3 notifications during Do Not Disturb", and "from 2
@@ -561,6 +575,31 @@ From the command line: `hyprdesk config get keys.custom` lists them,
 removes it. `hyprdesk launch <application>` launches an application by its
 `.desktop` identifier.
 
+### Accessibility settings
+
+Settings → Accessibility gathers what makes the desktop accessible, and
+carries it to applications through the keys freedesktop desktops read
+(GSettings, where xdg-desktop-portal's Settings portal and the toolkits find
+them):
+
+- **Screen reader (Orca)** (`screen_reader`): hyprdesk starts Orca, keeps it
+  running (restarted if it stops, `orca --replace`), and sets
+  `screen-reader-enabled` and `toolkit-accessibility`, from which the AT-SPI
+  bus launcher derives `org.a11y.Status`: applications open their
+  accessibility tree. Without Orca installed, the page says which package to
+  install. From the command line: `hyprdesk config set screen_reader on`.
+- **Display**: increased contrast (`high-contrast`, exposed by the Settings
+  portal as `org.freedesktop.appearance contrast`), reduced transparency,
+  reduced motion (`enable-animations` off) and text size
+  (`text-scaling-factor`, read by GTK, Firefox and Chromium) — the same
+  settings as Theme → Accessibility.
+- **Magnifier**: Hyprland's zoom around the pointer (`cursor:zoom_factor`).
+- **Pointer** size (`XCURSOR_SIZE`) and **full keyboard access**.
+
+hyprdesk writes a key only when it has something to say: at start-up, only
+the values that differ from the default (a value set elsewhere, with
+gnome-tweaks for instance, stays); afterwards, the ones you change.
+
 ### Screen reader (Orca)
 
 hyprdesk describes its surfaces to a screen reader over the accessibility bus
@@ -596,6 +635,110 @@ the order in which the page builds it, which sometimes differs from the
 display (Plugins, Widgets); a control without a label of its own (a custom
 animation row: switch and slider) is not shown; separate windows (greeter,
 myMFA) and Panorama cards are not described.
+
+### Privacy and security
+
+Settings → Privacy & Security says what applications may ask for, what the
+desktop remembers, and how the computer is protected:
+
+- **Right now**: who uses the camera, the microphone and the screen, read
+  from the devices themselves every 3 seconds, portal or not — PipeWire
+  streams (`pw-dump`: camera, microphone, screen sharing through the portal)
+  and the programs that open `/dev/video*` or an ALSA capture directly, such
+  as Brave and Chromium. The bar's *Camera and microphone* module shows the
+  same indicator, *Screen sharing* the one for the screen.
+- **Application permissions**: what applications received through the
+  portals (camera, microphone, location, screenshot, background), read from
+  the permission store (`org.freedesktop.impl.portal.PermissionStore`), by
+  type; *Remove* takes one away, and the application will ask again. Camera,
+  microphone and location can be turned off at once (*Apps can ask for it*):
+  the Lockdown portal reads `disable-camera`, `disable-microphone` and
+  `org.gnome.system.location enabled`, and refuses without asking. All of
+  this only applies to applications that go through the portal: a sandboxed
+  application (Flatpak, Snap) has to, an application installed by the system
+  opens the camera and microphone directly and only asks in its own
+  settings.
+- **Screen capture**: *Programs ask before capturing the screen* turns on
+  Hyprland's control (`ecosystem:enforce_permissions`). Without it, any
+  program in the session reads the screen through Hyprland's capture
+  protocols (screencopy) without asking; with it, Hyprland asks for every
+  program that has no `permission` rule. Turning it on adds rules for the
+  desktop's own programs (grim, Hyprland's portal, hyprpicker, wf-recorder,
+  hyprdesk wherever it is installed); each rule can be set (allow, ask,
+  deny) or removed. Hyprland only reads this control when it starts: it
+  applies from the next session, and the pane says so. Screen sharing by
+  applications goes through the portal instead, and hyprdesk asks what to
+  show every time.
+- **History**: the recent files list shared by applications
+  (`recently-used.xbel`, Desktop Bookmark spec) — remember it or not, for how
+  long, clear it — and the trash (Trash spec): emptied automatically of what
+  has been there longer than the chosen time (`remove-old-trash-files`,
+  `old-files-age`), checked by hyprdesk once an hour.
+- **Security**: session locking, who answers administrator authentication
+  (polkit agent) and application passwords (Secret Service), system disk
+  encryption (dm-crypt), the firewall (firewalld, ufw, nftables or iptables
+  active) and Secure Boot; a managed computer (`/etc/hyprdesk/policy.toml`)
+  is said so.
+
+### Users and groups
+
+Settings → Users & Groups shows the machine's accounts as login screens, the
+lock screen and applications asking for your name (Account portal) read
+them: those of AccountsService (`org.freedesktop.Accounts`). “Open” on an
+account changes its full name, avatar, type (standard or administrator) and
+password (hashed on the spot by libxcrypt, never sent in clear), locks it or
+deletes it, with or without its files; “Add an account…” creates one. Every
+action goes through polkit, hence through hyprdesk's authentication window.
+The last administrator keeps its right, and the session's account cannot be
+deleted from here.
+
+Groups are those of `/etc/group`: user groups, and the system groups that
+grant a right on the desktop (printers, serial ports, virtual machines,
+Docker…), with what they grant. A switch adds or removes the open account
+from a group (`gpasswd` under pkexec, effective at the next login); a user
+group can be created and deleted. Without AccountsService (`accountsservice`
+package), the list comes from passwd and accounts cannot be changed from
+here; `hyprdesk doctor` says so.
+
+### Internet accounts
+
+Settings → Internet Accounts holds the online accounts hyprdesk uses. The
+first is **Mindlog.ID**, the identity of the mindlog platform
+(idp.mindlog.today). “Sign in with Mindlog.ID…” opens the IdP's consent page
+in the browser: if a mindlog session is already open there, one click on
+“Authorize” is enough, and nothing is typed into hyprdesk. The answer comes
+back to the machine itself (`127.0.0.1`, ports 47231 to 47240), the code is
+exchanged with PKCE, and the identity (handle, email) comes from the IdP.
+
+hyprdesk asks only for the profile; a module that needs more (calendar,
+relations…) will ask for it when it arrives. The refresh token is stored in
+the keyring (Secret Service, `secret-tool`), the access token stays in
+memory. “Check” reads the identity again, “Sign out” revokes the token at
+the IdP and erases it from the keyring, “Manage account…” opens the account
+screen (sessions, connected applications). After 60 days unused, the pane
+asks to sign in again.
+
+### Printers and scanners
+
+Settings → Printers & Scanners shows the CUPS printers, those hyprdesk's
+print dialog and applications read: their plain-language state (ready, out
+of paper, cover open…), their cartridge levels when the printer reports
+them, and pending jobs, cancelled one by one. “Make default” picks your
+default printer (`~/.cups/lpoptions`), “Test page” sends CUPS's.
+
+CUPS serves the IPP printers it discovers on the network without
+installing them; “Install” makes them permanent. “Search the network” finds
+IPP printers through DNS-SD (Avahi: if discovery is off, the pane offers to
+turn it on), and “Add” installs them driverless, with IPP Everywhere, the
+standard of AirPrint and Mopria printers. An `ipp://` or `ipps://` address
+can also be typed by hand. Adding, removing, pausing or resuming needs
+administrator authorization. A printer that does not speak IPP Everywhere
+needs its driver and system-config-printer.
+
+Scanners are SANE's (`sane` package; `sane-airscan` for eSCL and WSD
+network scanners, which covers most recent multifunction printers). “Scan”
+saves a page as PNG in Pictures/Scans, at the chosen resolution, in color or
+grayscale.
 
 ## Shortcuts and binds.lua
 
@@ -932,13 +1075,13 @@ keyboard from your windows. Tuck it away to use the screen for windows.
 - **Controls.** The layout selector and hide button are off by default;
   turn on **Show strip screen controls** to see them on the Panorama.
 
-| ![Telemetry composition: flip clock, player, and circular gauges](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/panorama-telemetry.png) | ![A dark veil around the playing video, over the clock and system zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/panorama-video-veil.png) |
+| ![Telemetry composition: flip clock, player, and circular gauges](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/panorama-telemetry.png) | ![A dark veil around the playing video, over the clock and system zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/panorama-video-veil.png) |
 | --- | --- |
-| ![Studio composition: large clock and the player](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/panorama-studio.png) | ![Panorama on a 2560×720 strip split into three zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/panorama-split.png) |
+| ![Studio composition: large clock and the player](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/panorama-studio.png) | ![Panorama on a 2560×720 strip split into three zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/panorama-split.png) |
 
 Every setting lives in **Settings → Panorama**, `hyprdesk config set
 panorama.*`, and `hyprdesk panorama`. The
-[Panorama configuration guide](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/PANORAMA.md) (French) covers modules,
+[Panorama configuration guide](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/PANORAMA.md) (French) covers modules,
 compositions, and Lua keys.
 
 ## LYRA and SmartUI
@@ -980,11 +1123,11 @@ does, *Tinted* turns them to grayscale colored with the accent. Each icon keeps
 its design. An SVG the mask cannot cut, or a compressed one (`.svgz`), stays as
 it is.
 
-![LYRA’s drawer showing a live preview and an approval prompt for a command](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/assistant-chat.png)
+![LYRA’s drawer showing a live preview and an approval prompt for a command](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/assistant-chat.png)
 
 | Assistant | Other AI services | SmartUI design |
 | --- | --- | --- |
-| ![Assistant and CLI subscription settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/assistant-settings.png) | ![Provider settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/settings-ai-services.png) | ![SmartUI icon generation settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.1/assets/screenshots/settings-smartui.png) |
+| ![Assistant and CLI subscription settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/assistant-settings.png) | ![Provider settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/settings-ai-services.png) | ![SmartUI icon generation settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.2/assets/screenshots/settings-smartui.png) |
 
 ## The myMFA keyring
 

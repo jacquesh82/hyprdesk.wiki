@@ -10,7 +10,7 @@
 
 ## Distributions
 
-| Distribution | Package manager | 0.3.1 release package |
+| Distribution | Package manager | 0.3.2 release package |
 | --- | --- | --- |
 | Arch Linux | pacman | `.pkg.tar.zst` (x86_64), or `makepkg -si` with the PKGBUILD |
 | Debian, Ubuntu | apt | `.deb` (amd64) |

@@ -36,7 +36,7 @@ GTK, Qt, Electron and Flatpak apps find their dialogs and services in place.
 `hyprdesk doctor` shows who holds each interface in your session; see
 [Compatibility](Compatibility#freedesktoporg-standards).
 
-## Current release: 0.3.1
+## Current release: 0.3.2
 
 hyprdesk now answers applications itself: its own portal backend serves the
 file dialog, printing, screen sharing, screenshots, global shortcuts, app
@@ -46,9 +46,9 @@ index and the terminal become programs of their own (HyprFiles, HyprIndex,
 HyprTerm), Settings follows the macOS sidebar, and Storage and Language &
 Region fill in.
 
-[What's new in 0.3.1](Release-Notes-0.3.1) ·
-[Download](https://github.com/jacquesh82/hyprdesk/releases/tag/v0.3.1) ·
-[Full changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/CHANGELOG.md)
+[What's new in 0.3.2](Release-Notes-0.3.2) ·
+[Download](https://github.com/jacquesh82/hyprdesk/releases/tag/v0.3.2) ·
+[Full changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/CHANGELOG.md)
 
 ## Start here
 
@@ -64,11 +64,11 @@ Region fill in.
 - [Advanced guide](Advanced-Guide): architecture and the configuration reference
 - [Writing a plugin](Writing-a-Plugin) and [plugin internals](Plugin-Internals)
 - In the repository, in French for now:
-  [SDK](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/SDK.md),
-  [command socket](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/CONTROL.md),
-  [Panorama](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/PANORAMA.md),
-  [theme engine](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/THEME-ENGINE.md) and
-  [integrating an app with the theme](https://github.com/jacquesh82/hyprdesk/blob/v0.3.1/docs/THEME-CLIENT.md)
+  [SDK](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/SDK.md),
+  [command socket](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/CONTROL.md),
+  [Panorama](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/PANORAMA.md),
+  [theme engine](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/THEME-ENGINE.md) and
+  [integrating an app with the theme](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/THEME-CLIENT.md)
 
 ## Programs that also run on their own
 
