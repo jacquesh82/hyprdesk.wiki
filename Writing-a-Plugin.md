@@ -1,4 +1,4 @@
-> Generated from [`docs/WRITING_PLUGINS.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/docs/WRITING_PLUGINS.md) at v0.3.2. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/WRITING_PLUGINS.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.3/docs/WRITING_PLUGINS.md) at v0.3.3. Edit it in the repository: this page is rewritten at each release.
 
 # Writing a hyprdesk plugin
 
@@ -290,4 +290,4 @@ own, unless another one is already running), so no terminal is needed.
 
 Starting points: `meteo.lua` and `notes.lua` (copied to your widgets folder on
 first run) and the twelve bundled plugins in
-[`assets/widgets/integres/`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.2/assets/widgets/integres).
+[`assets/widgets/integres/`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.3/assets/widgets/integres).
