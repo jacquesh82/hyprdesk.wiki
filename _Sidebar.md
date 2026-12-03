@@ -1,8 +1,8 @@
-**[hyprdesk](Home)** 0.3.3
+**[hyprdesk](Home)** 0.3.4
 
 **Getting started**
 - [Installation](Installation)
-- [What's new in 0.3.3](Release-Notes-0.3.3)
+- [What's new in 0.3.4](Release-Notes-0.3.4)
 - [Compatibility](Compatibility)
 - [Troubleshooting](Troubleshooting)
 
@@ -16,5 +16,5 @@
 
 **Links**
 - [Releases](https://github.com/jacquesh82/hyprdesk/releases)
-- [Changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.3.3/CHANGELOG.md)
+- [Changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/CHANGELOG.md)
 - [Issues](https://github.com/jacquesh82/hyprdesk/issues)
