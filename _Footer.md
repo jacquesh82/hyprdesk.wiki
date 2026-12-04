@@ -1,1 +1,1 @@
-hyprdesk 0.3.4 · [GPL-3.0-or-later](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/LICENSE) · This wiki is generated from the [repository](https://github.com/jacquesh82/hyprdesk) by `scripts/wiki.sh`: suggest changes there.
+hyprdesk 0.3.5 · [GPL-3.0-or-later](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/LICENSE) · This wiki is generated from the [repository](https://github.com/jacquesh82/hyprdesk) by `scripts/wiki.sh`: suggest changes there.

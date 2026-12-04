@@ -1,8 +1,8 @@
-> Generated from [`docs/GUIDE.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/docs/GUIDE.md) at v0.3.4. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/GUIDE.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/GUIDE.md) at v0.3.5. Edit it in the repository: this page is rewritten at each release.
 
 # hyprdesk user guide
 
-[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/docs/GUIDE.fr.md) · [Back to the README](Home)
+[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/GUIDE.fr.md) · [Back to the README](Home)
 
 This guide covers each hyprdesk feature in detail. For the architecture and
 the full list of configuration keys, see the [advanced guide](Advanced-Guide).
@@ -124,7 +124,7 @@ mark.
 
 Optional dependencies (screenshots, OCR, Quick Look with mpv, Firefox or
 LibreOffice, backup with restic, KDE Connect, printing with CUPS…) come from
-one table, [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/packaging/dependances.tsv): the
+one table, [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/packaging/dependances.tsv): the
 feature, the package on Arch, Debian/Ubuntu, Fedora and openSUSE, and what is
 probed. The installer's "Optional dependencies" step offers the missing ones
 (`--optional-deps ask|all|none`), `update.sh` offers those still missing after
@@ -193,7 +193,7 @@ The installer can install missing build dependencies and use rustup in
 
 ### Integrations
 
-- **LYRA** is built from [mindlog.hyprland_tools](https://github.com/jacquesh82/mindlog.hyprland_tools). The installer builds the release that ships with this version of hyprdesk ([`scripts/versions.sh`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/scripts/versions.sh)). Set `HYPRDESK_LYRA_SRC` to use a local checkout or `HYPRDESK_LYRA_REF` to select another tag or branch (`main` follows development).
+- **LYRA** is built from [mindlog.hyprland_tools](https://github.com/jacquesh82/mindlog.hyprland_tools). The installer builds the release that ships with this version of hyprdesk ([`scripts/versions.sh`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/scripts/versions.sh)). Set `HYPRDESK_LYRA_SRC` to use a local checkout or `HYPRDESK_LYRA_REF` to select another tag or branch (`main` follows development).
 - **myMFA** provides a keyring for passwords and 2FA codes. Set `HYPRDESK_MYMFA_SRC` to use a local checkout of [mindlog.mymfa.clients](https://github.com/lelabnet-creator/mindlog.mymfa.clients) or `HYPRDESK_MYMFA_REF` to select another tag or branch than the Linux client release in `scripts/versions.sh`. If the installer cannot access the repository, it logs the reason and continues.
 - **Hyprbars** adds minimize, maximize, and close buttons in full desktop mode. The installer builds it with `hyprpm` against the running Hyprland version. The updater rebuilds it when that version changes.
 
@@ -1085,13 +1085,13 @@ keyboard from your windows. Tuck it away to use the screen for windows.
 - **Controls.** The layout selector and hide button are off by default;
   turn on **Show strip screen controls** to see them on the Panorama.
 
-| ![Telemetry composition: flip clock, player, and circular gauges](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/panorama-telemetry.png) | ![A dark veil around the playing video, over the clock and system zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/panorama-video-veil.png) |
+| ![Telemetry composition: flip clock, player, and circular gauges](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-telemetry.png) | ![A dark veil around the playing video, over the clock and system zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-video-veil.png) |
 | --- | --- |
-| ![Studio composition: large clock and the player](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/panorama-studio.png) | ![Panorama on a 2560×720 strip split into three zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/panorama-split.png) |
+| ![Studio composition: large clock and the player](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-studio.png) | ![Panorama on a 2560×720 strip split into three zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-split.png) |
 
 Every setting lives in **Settings → Panorama**, `hyprdesk config set
 panorama.*`, and `hyprdesk panorama`. The
-[Panorama configuration guide](https://github.com/jacquesh82/hyprdesk/blob/v0.3.4/docs/PANORAMA.md) (French) covers modules,
+[Panorama configuration guide](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/PANORAMA.md) (French) covers modules,
 compositions, and Lua keys.
 
 ## LYRA and SmartUI
@@ -1133,11 +1133,11 @@ does, *Tinted* turns them to grayscale colored with the accent. Each icon keeps
 its design. An SVG the mask cannot cut, or a compressed one (`.svgz`), stays as
 it is.
 
-![LYRA’s drawer showing a live preview and an approval prompt for a command](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/assistant-chat.png)
+![LYRA’s drawer showing a live preview and an approval prompt for a command](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/assistant-chat.png)
 
 | Assistant | Other AI services | SmartUI design |
 | --- | --- | --- |
-| ![Assistant and CLI subscription settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/assistant-settings.png) | ![Provider settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/settings-ai-services.png) | ![SmartUI icon generation settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.4/assets/screenshots/settings-smartui.png) |
+| ![Assistant and CLI subscription settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/assistant-settings.png) | ![Provider settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/settings-ai-services.png) | ![SmartUI icon generation settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/settings-smartui.png) |
 
 ## The myMFA keyring
 
