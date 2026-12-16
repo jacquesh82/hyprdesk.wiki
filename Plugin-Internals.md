@@ -1,8 +1,8 @@
-> Generated from [`docs/PLUGINS.en.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/PLUGINS.en.md) at v0.3.5. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/PLUGINS.en.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PLUGINS.en.md) at v0.5.0. Edit it in the repository: this page is rewritten at each release.
 
 # Design — packages, widgets and launcher
 
-*[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/PLUGINS.md)*
+*[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PLUGINS.md)*
 
 hyprdesk is split into **packages**: each configurable feature (desktop,
 icons, launcher, wallpaper, widgets, bar, screens, workspaces, effects) is a
@@ -142,27 +142,13 @@ distribution's command in the terminal), a `hyprdesk doctor` line.
 **Backup** (core, `src/backup.rs`; page `src/ui/plugins/backup.rs`, bar
 module `assets/widgets/integres/backup.lua`): Settings → Backup,
 `hyprdesk backup …`, `config set backup.*`. The home folder copied by
-`restic` to an external disk, a folder or `sftp:`, hourly or daily (systemd
-timer `hyprdesk-backup.timer`), the repository password in the keyring
+`restic` to an external disk, a folder or `sftp:`, hourly or daily (by
+hyprdesk; a missed copy is caught up when the session opens), the repository password in the keyring
 (`secret-tool`); a file or a folder restored next to the original. One state
 (`state.json`) read by the page, the bar module (`hd.backup_status`, added
 once to the bar: last backup, percentage, failure in red, disk not connected
 in amber; "Back up now" menu) and `hyprdesk doctor`; missing `restic` is said
 in all three.
-
-**Phone** (core, `src/kdeconnect.rs`, followed by `src/sources/kdeconnect.rs`;
-bar module `assets/widgets/integres/phone.lua`): continuity through KDE
-Connect, on the session bus of `kdeconnectd` (rather than `kdeconnect-cli`). The
-"Phone" module, added once to the bar and hidden without a paired, reachable
-device, shows the battery (amber at 20 %, red at 10 %, unless charging); its
-menu rings the phone ("Find my phone") and sends it the clipboard. A file is
-sent to the phone from "Share…" on the desktop and from Quick Look ("Send to
-…", so also from the `:f` search). The clipboard is shared both ways by
-`kdeconnectd` itself; the phone's notifications arrive through
-`org.freedesktop.Notifications`, so in the notification centre.
-`hyprdesk phone [list | ring | clipboard | send]`; `hyprdesk doctor` reports
-a missing or stopped `kdeconnectd`, and each device's plugins. No call starts
-`kdeconnectd` through D-Bus activation.
 
 **freedesktop services** (core, `src/fdo_services.rs`; not a plugin):
 hyprdesk is the default for every freedesktop interface it serves
@@ -576,7 +562,7 @@ Keys per package:
 
 | Package | Keys |
 |---|---|
-| `desktop` | `show_on`, `mode`, `glass_opacity`, `icon_scope`, `icon_double_click`, `float_launched`, `focus`, `font`, `font_size` |
+| `desktop` | `show_on`, `mode`, `glass_opacity`, `icon_scope`, `icon_double_click`, `float_launched`, `focus`, `window_profile`, `full_desktop_style`, `font`, `font_size` |
 | `keys` | `suspend_binds`, `keys.toggle`, `keys.launcher`, `keys.hide`, `keys.settings`, `keys.lock`, `keys.leave`, `keys.switch`, `keys.search`, `keys.overview`, `keys.focus_bar`, `keys.focus_dock`, `keys.focus_notifications`, `keys.focus_settings`, `keys.force_quit`, `keys.files`, `keys.custom.<combo>`, `keys.keyboard_access`, `keys.take`, `keys.media`, `keys.essentials`, `keys.essentials_off` |
 | `input` | `keyboard_access` |
 | `accessibility` | `screen_reader` |
@@ -696,8 +682,10 @@ each CLI key points to an existing package.
 | `workspaces` | Workspaces | persistent workspaces, application assignment, bar selector style, the “Workspaces” organising screen | `hypr.rs` (Hyprland rules), `ui/overview.rs` |
 | `layouts` | Layouts | default and per-workspace layout, Dwindle, Master, Scrolling options, custom layouts (`lua:<name>`), each layout's shortcuts | `tiling.rs` |
 | `apps` | Applications | default applications (browser, terminal, files, editor, images, video, audio, PDF, mail, AI), applied to the system (`xdg-mime`); only installed applications are offered (`TryExec` / `Exec` program present), recognized by the role's file type or by their freedesktop category (`WebBrowser`, `TextEditor`, `FileManager`, `Email`, `TerminalEmulator`); a choice that has gone missing is flagged “not installed” | `apps.rs` |
+| `terminal` | Terminal | HyprTerm's main options (behavior, starting profile, plugins), read and written through `hyprterm config`; button to its Preferences | `companion.rs` (`term_command`) → `hyprdesk-term` |
 | `assistant` | AI | tabs Assistant (LYRA, mindlog.hyprland_tools, with Claude Code, Codex or Zcode, and hyprdesk's context), Other AI services (providers, the provider of each feature, keys in the keyring) and SmartUI design (icons redrawn by AI, `hyprdesk-smartui` theme, automatic generation) | `assistant.rs`, `ai_services.rs`, `smartui.rs` |
 | `share` | Sharing | export / import of a setup or of the theme alone (archive) | `share.rs` |
+| `remote` | Remote desktop | control of the desktop from the local network, by wayvnc (VNC, run by `hyprdesk start`, TLS or RSA-AES, account or VNC password, view only, screen, clients) or RustDesk (through the RemoteDesktop portal: approval card and Bar module; local network only, approval, permanent password, through `hyprdesk-helper remote`); one server at a time | `wayvnc.rs`, `rustdesk.rs` |
 | `plugins` | Plugins | state and activation of packages, Lua plugins: active, third-party, adding, removing | `widgets/plugins.rs` |
 | `about` | About | version, system, Hyprland, LYRA, configuration files, dependencies, SmartUI theme; copy for a bug report | `doctor.rs` |
 | `screentime` | Screen Time | today's time by hour and by application (name and icon from the desktop entry of the `app_id`), the week, break reminder and daily limit (notifications); recording per `remember-app-usage`, history can be cleared | `screentime.rs` (`Tracker`, inactivity from `ext-idle-notify-v1`) |
@@ -791,7 +779,9 @@ which is wiped from hyprdesk's memory as soon as it is sent. An entry `{ image =
 nothing is downloaded.
 
 The same plugin works on the desktop and in the bar (`hd.bar({ right = { "vpn" } })`).
-Available helpers: `hd.exec` (output of a command, time-bounded) and
+Available helpers: `hd.has` (the first of the named programs that is
+installed, or `nil`; ask before `hd.exec`, where a missing program is an
+error), `hd.exec` (output of a command, time-bounded) and
 `hd.spawn` (launch through Hyprland); `hd.exe` is the path of the running
 hyprdesk, to call it without relying on PATH (`hd.spawn(hd.exe .. " lock")`). The Lua runs on a dedicated thread,
 with a time budget per call. A failing plugin is flagged in the
@@ -802,8 +792,7 @@ state, hyprdesk keeps snapshots up to date over D-Bus (signals, no polling),
 read instantly. `hd.network()` (NetworkManager: state, Wi-Fi enabled, active
 connections with SSID and signal strength), `hd.bluetooth()` (BlueZ: adapter
 powered, paired or connected devices, battery), `hd.power_profile()` (active
-and offered power profiles), `hd.phones()` (KDE Connect on the session bus:
-paired and reachable phones, battery, plugins) return `nil` when the service is unreachable: the
+and offered power profiles) return `nil` when the service is unreachable: the
 plugin then falls back to `hd.exec`. Alongside them, `hd.batteries()`
 (`/sys/class/power_supply`), `hd.gpus()` (NVIDIA GPUs that switch between
 vfio-pci and nvidia, read from sysfs; `gpu` widget), `hd.index_status()` (file index daemon, `nil`

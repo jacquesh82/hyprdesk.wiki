@@ -1,8 +1,8 @@
-> Generated from [`docs/GUIDE.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/GUIDE.md) at v0.3.5. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/GUIDE.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/GUIDE.md) at v0.5.0. Edit it in the repository: this page is rewritten at each release.
 
 # hyprdesk user guide
 
-[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/GUIDE.fr.md) · [Back to the README](Home)
+[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/GUIDE.fr.md) · [Back to the README](Home)
 
 This guide covers each hyprdesk feature in detail. For the architecture and
 the full list of configuration keys, see the [advanced guide](Advanced-Guide).
@@ -61,7 +61,7 @@ or when the assistant cannot open (release without it, network), the
 questions are asked in the terminal and the reason is given in one line.
 
 Installed from the package alone, hyprdesk prints both modes after the
-install: inside Hyprland, the user service and the `hyprdesk snippet` lines;
+install: inside Hyprland, the `hyprdesk snippet` lines (`hyprdesk start`);
 full desktop, `sudo hyprdesk greeter setup enable` as well.
 `hyprdesk config set install_mode hyprland|full` keeps the mode for doctor
 and Settings.
@@ -85,7 +85,7 @@ Five of them also install alone, without the desktop or its daemon:
 `bash packaging/lock/install.sh` (lock screen and its PAM stack),
 `packaging/greeter/install.sh` (login screen through greetd; the `hyprdesk`
 binary comes along in `/usr/local/bin` as its setup tool only),
-`packaging/polkit/install.sh` (polkit agent with its own user service),
+`packaging/polkit/install.sh` (polkit agent, started by its own service or a line of hyprland.lua),
 `packaging/theme-engine/install.sh` (theme engine) and
 `packaging/portal/install.sh` (the portal backend, MLG-462). Each has an
 `uninstall.sh`, `--dry-run` to see what would change, `--binary` for a
@@ -96,8 +96,8 @@ dialog with its preview pane, Quick Look (Space) and Ctrl+F through the
 file index, which it starts on its own (`hyprdesk-portal index daemon`) —,
 at the default theme without hyprdesk's settings. The script installs the
 binary (41.7 MiB, linked only to the C library; Wayland, Vulkan, fonts
-and libmpv are opened at run time), `hyprdesk-portal.service` and its D-Bus
-activation, `hyprdesk.portal`, then restarts the backend and the frontend
+and libmpv are opened at run time), its D-Bus activation and
+`hyprdesk.portal`, then restarts the backend and the frontend
 when no request is pending (`hyprdesk-portal relancer`). Wallpaper is not
 declared: the wallpaper is set through the hyprdesk desktop. The frontend
 only uses the backend that the desktop's preferences name: the script
@@ -123,14 +123,19 @@ org.freedesktop.impl.portal.Usb=hyprdesk;gtk
 mark.
 
 Optional dependencies (screenshots, OCR, Quick Look with mpv, Firefox or
-LibreOffice, backup with restic, KDE Connect, printing with CUPS…) come from
-one table, [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/packaging/dependances.tsv): the
+LibreOffice, backup with restic, printing with CUPS…) come from
+one table, [`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/packaging/dependances.tsv): the
 feature, the package on Arch, Debian/Ubuntu, Fedora and openSUSE, and what is
 probed. The installer's "Optional dependencies" step offers the missing ones
 (`--optional-deps ask|all|none`), `update.sh` offers those still missing after
 an update, and `hyprdesk doctor` and the packages follow the same table.
 
-The script also sets up the systemd user service. It creates
+The script also adds one startup line to `hyprland.lua`, the same with systemd,
+OpenRC or another init system: `hl.exec_cmd("<path>/hyprdesk start")`. hyprdesk
+then supervises itself: it comes back after a crash and keeps its own log
+(`hyprdesk logs`). The line of versions up to 0.4, which started
+`hyprdesk.service`, is replaced and the service removed; a line you wrote
+yourself is kept, with the service it starts. The script creates
 `~/.config/hypr/hyprdesk.lua` if needed and backs up `hyprland.lua` before
 editing it (`hyprland.lua.avant-hyprdesk-*.bak`). The final report shows
 which components are running and any actions still needed.
@@ -180,6 +185,8 @@ The installer can install missing build dependencies and use rustup in
 | `--system-keyboard` | Apply the same layout system-wide |
 | `--greeter` / `--no-greeter` | `--greeter` is `--mode full`; `--no-greeter` leaves the login screen untouched this time, whatever the mode |
 | `--optional-deps ask\|all\|none` | Choose how to handle optional dependencies |
+| `--widget-deps` / `--no-widget-deps` | Install the programs of the Network, Bluetooth and power widgets (NetworkManager, bluez, power-profiles-daemon, brightnessctl) and start their services, or leave them out. Checked in the setup assistant. NetworkManager is not offered when another program runs the network (dhcpcd, systemd-networkd, iwd…), nor power-profiles-daemon next to TLP, tuned or auto-cpufreq |
+| `--note-calc` / `--no-note-calc` | Install HyprNote (notepad, text and Markdown) and HyprCalc (scientific and graphing calculator), or leave them out. Checked in the setup assistant, installed by default and updated with hyprdesk. The application that opened your text and Markdown files stays the default |
 | `--lyra` / `--no-lyra` | Install the LYRA assistant, or not (off unless asked; kept if already installed) |
 | `--mymfa` / `--no-mymfa` | Install the myMFA keyring, its Secret Service integration, and PAM module, or not (off unless asked; kept if already installed) |
 | `--no-hyprbars` | Skip the Hyprbars title-bar plugin |
@@ -193,9 +200,9 @@ The installer can install missing build dependencies and use rustup in
 
 ### Integrations
 
-- **LYRA** is built from [mindlog.hyprland_tools](https://github.com/jacquesh82/mindlog.hyprland_tools). The installer builds the release that ships with this version of hyprdesk ([`scripts/versions.sh`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/scripts/versions.sh)). Set `HYPRDESK_LYRA_SRC` to use a local checkout or `HYPRDESK_LYRA_REF` to select another tag or branch (`main` follows development).
+- **LYRA** is built from [mindlog.hyprland_tools](https://github.com/jacquesh82/mindlog.hyprland_tools). The installer builds the release that ships with this version of hyprdesk ([`scripts/versions.sh`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/scripts/versions.sh)). Set `HYPRDESK_LYRA_SRC` to use a local checkout or `HYPRDESK_LYRA_REF` to select another tag or branch (`main` follows development).
 - **myMFA** provides a keyring for passwords and 2FA codes. Set `HYPRDESK_MYMFA_SRC` to use a local checkout of [mindlog.mymfa.clients](https://github.com/lelabnet-creator/mindlog.mymfa.clients) or `HYPRDESK_MYMFA_REF` to select another tag or branch than the Linux client release in `scripts/versions.sh`. If the installer cannot access the repository, it logs the reason and continues.
-- **Hyprbars** adds minimize, maximize, and close buttons in full desktop mode. The installer builds it with `hyprpm` against the running Hyprland version. The updater rebuilds it when that version changes.
+- **Hyprbars** adds minimize, maximize, and close buttons in full desktop mode. hyprdesk builds it itself, without a password, against the installed Hyprland, and rebuilds it in the background after each Hyprland update (it needs `git`, `make` and `g++`).
 
 Set `HYPRDESK_INSTALLER_TUI=0` to use terminal prompts in place of whiptail.
 `NO_COLOR=1` or `HYPRDESK_COLOR=0` disables color, and `HYPRDESK_ASCII=1`
@@ -212,7 +219,7 @@ repository (`install_nightly_build.sh`), it rebuilds when the repository
 has moved past the build's commit, or when a binary is missing. Missing
 optional dependencies are listed, then offered after the update
 (`--optional-deps ask|all|none`; `none` without a terminal or with `--yes`).
-Only `hyprdesk.service` is restarted: at startup, hyprdesk restarts a
+Only hyprdesk is restarted: at startup, hyprdesk restarts a
 replaced portal backend, then the portal, when no request is in progress,
 and xdg-desktop-portal-hyprland when no screen is being shared.
 
@@ -282,7 +289,7 @@ can tidy it with you.
   checkbox); the written entry is visible and manageable in Settings →
   Autostart.
 - **Login screen** (`GDM`, `SDDM`, `LightDM`): an optional greeter under
-  greetd and cage takes over at the next boot; `sudo hyprdesk greeter setup
+  greetd takes over at the next boot, with systemd or OpenRC; `sudo hyprdesk greeter setup
   restore` switches back to the previous one. Image or **looping video**
   background (played by mpv on the GPU when present, decoded by hyprdesk
   otherwise), a bundled default video, and a login form placeable on nine
@@ -469,6 +476,58 @@ Forced modes** to set a mode for a specific screen or workspace. Windows you
 move or resize in full desktop mode keep their positions for that application
 and workspace. Clear those positions in **Settings → Desktop**.
 
+**Window style: Hyprland, Windows 11 or macOS.** **Settings → Windows →
+Style** sets how windows behave, and only windows: your bar, dock, theme and
+wallpaper stay as they are.
+
+| Profile | A workspace opens | In full desktop |
+| --- | --- | --- |
+| Hyprland (default) | tiled | the Windows 11 way; macOS or your own settings on request |
+| Windows 11 | in full desktop | a click brings a window to front and acts in it |
+| macOS | in full desktop | the first click only brings the window to front |
+
+A tiled workspace always keeps Hyprland's behavior, and a forced mode always
+wins over the profile. Both styles add title bars, resize windows from their
+edges and snap them together. What you change (in **Style**, or the focus in
+**Settings → Desktop**) is kept for that style; **Restore** gives its presets
+back. **My settings** is the focus and title bars you had set before profiles
+existed. On the command line: `hyprdesk config set window_profile windows`,
+`hyprdesk config set full_desktop_style macos`. Focus and edges are global
+Hyprland options: while one screen is in full desktop, they also apply to a
+tiled screen next to it.
+
+**Title bars.** Windows 11 style: title on the left; minimize, maximize and
+close on the right. macOS style: red, yellow and green dots on the left,
+centered title; the green one goes full screen, Super + F leaves it.
+Double-click the bar to maximize the window. If an application
+already draws its own bar, turn off hyprdesk's in **Style**
+(`hyprbars_exclude`).
+
+**Snap a window with the keyboard.** In full desktop, the arrow keys send the
+window to half of the screen, to a quarter, or maximize it; toward the opposite
+edge, it takes its previous size back.
+
+| | Windows 11 | macOS |
+| --- | --- | --- |
+| Snap | Super + arrows | Ctrl + Super + arrows |
+| Close the window | Alt + F4 | Super + W |
+| Switch windows | Alt + Tab, minimized ones included | Super + Tab |
+| Minimize | Super + Down, on an ordinary window | Super + M |
+| Hide the application | | Super + H |
+
+On a tiled workspace, the snapping keys move to the next window (Windows 11)
+or swap with it (macOS). hyprdesk sets these shortcuts only where your
+configuration has nothing: **Style** lists the others, with **Take** to hand
+them over. On the command line: `hyprdesk window snap
+<left|right|up|down|restore>`, `hyprdesk window hide`.
+
+**Snap a window with the mouse.** In full desktop, drag the window by its
+title bar: against the left or right edge it takes half of the screen; in a
+corner, a quarter; at the top, it is maximized. The area lights up before you
+let go. Dragged elsewhere, the window takes its previous size back. The edges
+option in **Style** turns this off (`window_edges`). It needs the Hyprbars
+built by hyprdesk: a window without that title bar snaps with the keyboard.
+
 **Keyboard navigation in the dock.** Open the dock in launcher-only mode or
 press Tab from the full desktop to focus it. Use the arrow keys, Tab, and
 Shift + Tab to move between items, Home and End to jump to either end, and
@@ -564,7 +623,26 @@ line out.
 hyprdesk's terminal, is listed there once installed, next to kitty or foot.
 The shortcut is set in **Settings → Shortcuts** (`keys.terminal`, `none`
 turns it off); a line of `hyprland.lua` already on `SUPER + Return` is
-reported by `hyprdesk hyprland-check`, as for `SUPER + E`.
+reported by `hyprdesk hyprland-check`, as for `SUPER + E`. **Settings →
+Terminal** holds HyprTerm's main options, profiles and plugins; its own
+Preferences (`Ctrl + ,`) have the rest.
+
+**System monitor.** `SUPER + ALT + Delete` opens HyprPerf (`hyprdesk
+perfmon`, or `hyprperf`): performance, processes, resource groups. The
+shortcut is set in **Settings → Shortcuts** (`keys.perfmon`, `none` turns it
+off). Opening it again raises the open window.
+
+Each application started by hyprdesk (Launcher, Dock, desktop, Panorama)
+runs in its own group (cgroup), which HyprPerf caps, freezes or stops as a
+whole. HyprPerf's **Rules** tab sends a program to a group
+(`firefox → browsers.slice`) and sets what the daemon does on its own: more
+CPU for the focused window, a warning when a background application holds
+several cores for minutes, a memory guard for the desktop, Background
+groups slowed down in power-saver mode, and 24 hours of history shown in
+Performance. From a terminal: `hyprperf run <group> -- <command>`.
+Groups and rules work with or without systemd, and without administrator
+rights. On OpenRC, hyprdesk turns them on when the session opens; if they are
+inactive, the **Groups** tab says why and offers **Turn on groups**.
 
 **Adding your own shortcuts.** At the top of **Settings → Shortcuts**, the
 **Add a shortcut** button (the Settings search finds it too) first captures
@@ -750,6 +828,37 @@ network scanners, which covers most recent multifunction printers). “Scan”
 saves a page as PNG in Pictures/Scans, at the chosen resolution, in color or
 grayscale.
 
+### Remote desktop
+
+Settings → Remote desktop lets another machine on the local network see the
+screen and, if you allow it, type and click for you. Two servers, one at a
+time:
+
+- **wayvnc** (VNC, ISC licence, offered first): an up-to-date VNC client
+  (TigerVNC, Remmina) connects to the address shown, port 5900. By default
+  the connection is encrypted (TLS, with a self-signed certificate whose
+  fingerprint the pane shows, or RSA-AES). The password is the approval:
+  your session's, or a dedicated VNC password (kept in
+  `~/.config/hyprdesk/wayvnc/config`, readable by you only). Clients that
+  refuse this encryption (RealVNC's VNC Viewer, VLC, many Android apps)
+  need “Compatibility with all VNC clients”: classic VNC password (first 8
+  characters) and Apple DH; the password stays protected, the picture and
+  keystrokes travel unencrypted on the local network. “View only”
+  shows the screen without keyboard or mouse; “Shared screen” picks the
+  screen. Connected machines are listed, with “Disconnect”. wayvnc runs in
+  your session (`hyprdesk-wayvnc.service`), without administrator rights.
+- **RustDesk** (AGPL-3.0 licence): the RustDesk client on the other machine
+  connects by the IP address shown. hyprdesk keeps it on the local network
+  (no public ID or relay server) and sets the approval: accept each
+  connection on screen, password only (unattended access), or both. Each
+  session also goes through hyprdesk's “Remote control” card and shows in
+  the Bar, with Stop. RustDesk is configured as root: each change asks for
+  an administrator password.
+
+An active firewall (ufw, firewalld) is reported: open the port to the local
+network. The `wayvnc` and `rustdesk` packages are offered at installation,
+and `hyprdesk doctor` tells which one is on.
+
 ## Shortcuts and binds.lua
 
 Wherever hyprdesk writes a shortcut, its modifiers come in this order: CTRL,
@@ -825,6 +934,23 @@ and disabled bindings are kept. A hand-written file is copied
   already set on the same fingers and an overlapping direction (vertical
   covers up) keeps its place; a deleted gesture is not set again, and
   “Defaults…” brings them back.
+- **Settings layout** (drop-down in the header, next to search;
+  `hyprdesk config set settings_layout <value>`): six ways to arrange the
+  fifty panes, to suit your habits. All but the first sort the panes into
+  nine categories (Network and sharing, Displays and appearance, Desktop
+  and windows, Sound and notifications, Keyboard and mouse, Search and AI,
+  Accounts and security, System, Advanced).
+  - **Grouped list** (`liste`, the default): the original sidebar.
+  - **Home and categories** (`accueil`, Windows 11 style): a home page with
+    status tiles, recent panes and the categories.
+  - **Collapsible categories** (`replis`, macOS and One UI style): one
+    category open at a time, with the open pane's tabs.
+  - **Three levels** (`niveaux`, iPhone and Android style): home, then
+    category, then pane, one screen at a time with “‹” to go back.
+  - **Icon grid** (`grille`, classic System Preferences style): every pane
+    as an icon; search lights up the ones that match.
+  - **Search first** (`recherche`, GNOME and KDE style): an icon rail,
+    search at the top, recent panes.
 - **Advanced settings** (switch at the foot of the Settings navigation, once for every page) show what only an
   expert needs, marked in cyan: a flask next to the tab and, with the count
   of advanced settings, next to each package that holds some, an
@@ -1085,13 +1211,13 @@ keyboard from your windows. Tuck it away to use the screen for windows.
 - **Controls.** The layout selector and hide button are off by default;
   turn on **Show strip screen controls** to see them on the Panorama.
 
-| ![Telemetry composition: flip clock, player, and circular gauges](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-telemetry.png) | ![A dark veil around the playing video, over the clock and system zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-video-veil.png) |
+| ![Telemetry composition: flip clock, player, and circular gauges](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/panorama-telemetry.png) | ![A dark veil around the playing video, over the clock and system zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/panorama-video-veil.png) |
 | --- | --- |
-| ![Studio composition: large clock and the player](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-studio.png) | ![Panorama on a 2560×720 strip split into three zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/panorama-split.png) |
+| ![Studio composition: large clock and the player](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/panorama-studio.png) | ![Panorama on a 2560×720 strip split into three zones](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/panorama-split.png) |
 
 Every setting lives in **Settings → Panorama**, `hyprdesk config set
 panorama.*`, and `hyprdesk panorama`. The
-[Panorama configuration guide](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/PANORAMA.md) (French) covers modules,
+[Panorama configuration guide](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PANORAMA.md) (French) covers modules,
 compositions, and Lua keys.
 
 ## LYRA and SmartUI
@@ -1133,11 +1259,11 @@ does, *Tinted* turns them to grayscale colored with the accent. Each icon keeps
 its design. An SVG the mask cannot cut, or a compressed one (`.svgz`), stays as
 it is.
 
-![LYRA’s drawer showing a live preview and an approval prompt for a command](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/assistant-chat.png)
+![LYRA’s drawer showing a live preview and an approval prompt for a command](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/assistant-chat.png)
 
 | Assistant | Other AI services | SmartUI design |
 | --- | --- | --- |
-| ![Assistant and CLI subscription settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/assistant-settings.png) | ![Provider settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/settings-ai-services.png) | ![SmartUI icon generation settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.3.5/assets/screenshots/settings-smartui.png) |
+| ![Assistant and CLI subscription settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/assistant-settings.png) | ![Provider settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/settings-ai-services.png) | ![SmartUI icon generation settings](https://raw.githubusercontent.com/jacquesh82/hyprdesk/v0.5.0/assets/screenshots/settings-smartui.png) |
 
 ## The myMFA keyring
 
@@ -1228,7 +1354,7 @@ The installer places two editable examples, `meteo` and `notes`, in
 
 - **Install failed.** See `~/.local/state/hyprdesk/install-<date>.log` for the
   failed step and its full output, then rerun the installer after addressing it.
-- **hyprdesk won’t start.** Run `journalctl --user -u hyprdesk -n 50` and
+- **hyprdesk won’t start.** Run `hyprdesk logs -n 50` and
   `hyprdesk doctor`.
 - **A configuration error.** hyprdesk reports the file and line and keeps the
   last working configuration. `hyprdesk check [file]` validates a file
@@ -1236,8 +1362,9 @@ The installer places two editable examples, `meteo` and `notes`, in
 - **myMFA is missing.** Check **Settings → Passwords** and the install log for
   the cause. If the installer cannot access the myMFA repository, rerun it with
   `HYPRDESK_MYMFA_SRC` pointing to a local checkout.
-- **Hyprbars is missing.** From a terminal inside Hyprland, run
-  `hyprpm update`, then
+- **Hyprbars is missing.** Check that `git`, `make` and `g++` are installed:
+  hyprdesk builds it on its own and reports a failure with a notification.
+  Otherwise, from a terminal inside Hyprland, run `hyprpm update`, then
   `hyprpm add https://github.com/hyprwm/hyprland-plugins`.
 - **Restore the previous login screen.** Run `sudo hyprdesk greeter setup restore`.
 - **Undo everything.** Run `./scripts/uninstall.sh --restore`.

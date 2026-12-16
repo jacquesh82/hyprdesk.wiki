@@ -1,4 +1,4 @@
-> Generated from [`docs/ADVANCED.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/ADVANCED.md) at v0.3.5. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/ADVANCED.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/ADVANCED.md) at v0.5.0. Edit it in the repository: this page is rewritten at each release.
 
 # hyprdesk — advanced guide
 
@@ -31,12 +31,13 @@ reach: no daemon, no Lua, no SQLite, no file index.
 
 | Process | Binary | Started by | Role |
 |---|---|---|---|
-| `hyprdesk daemon` | `hyprdesk` | the systemd user service | draws every surface, runs the Lua config, supervises the session |
+| `hyprdesk start` | `hyprdesk` | one line of `hyprland.lua` | supervisor: restarts the daemon after a crash, runs wayvnc, writes the log |
+| `hyprdesk daemon` | `hyprdesk` | `hyprdesk start` | draws every surface, runs the Lua config, supervises the session |
 | `hyprdesk <command>` | `hyprdesk` | a key binding, a script, you | short-lived client: sends one line to the daemon and exits |
 | lock screen | `hyprdesk-lock` | the daemon, logind, hypridle, the laptop lid | a **separate** process that runs no Lua |
 | login screen | `hyprdesk-greeter` | greetd | before any user session exists |
 | polkit agent | `hyprdesk-polkit` | the daemon (supervised component) | authentication dialogs, no Lua |
-| root helper | `hyprdesk-helper` | `pkexec`, when you confirm an administrator action | the only hyprdesk binary run as root: one checked verb per action (printers, groups, cleanup, languages, updates password rule, GPU driver, system updates, login screen setup; `hyprdesk-gpu.service` at boot), its own polkit actions; no iced, no Lua. `hyprdesk doctor` shows which one is used |
+| root helper | `hyprdesk-helper` | `pkexec`, when you confirm an administrator action | the only hyprdesk binary run as root: one checked verb per action (printers, groups, cleanup, languages, updates password rule, GPU driver, system updates, login screen setup; the `hyprdesk-gpu` service at boot), its own polkit actions; no iced, no Lua. `hyprdesk doctor` shows which one is used |
 | theme engine | `hyprdesk-theme-engine` | you, a script, LYRA; `watch` stays resident | resolves packs, writes each app's files, publishes `palette.json`; no iced, no Lua. The daemon calls the same library in process |
 
 `hyprdesk lock`, `hyprdesk greeter` and `hyprdesk polkit-ui` are still valid
@@ -68,11 +69,37 @@ of them depends on iced or Lua.
 
 - **Single instance.** The daemon takes an exclusive `flock` on
   `$XDG_RUNTIME_DIR/hypr/<instance>/hyprdesk.lock` for its whole lifetime.
-  Starting two daemons at the same moment (systemd plus a manual launch) is
+  Starting two daemons at the same moment (`hyprdesk start` plus a manual launch) is
   safe: the kernel arbitrates, and the lock disappears with the process, even
   after a `kill -9`. `hyprdesk daemon --replace` hands over cleanly.
-- **systemd.** The user service runs with `Restart=always`. `hyprdesk quit` is
-  the only exit that is not restarted.
+- **No init system needed.** `hyprdesk start` supervises the daemon, with
+  systemd, OpenRC or anything else: 3 seconds after a crash it is back, at
+  most 20 times in 2 minutes. `hyprdesk quit` (exit code 75) is the only exit
+  that is not restarted; `hyprdesk restart` (76) comes back at once. The log is
+  `~/.local/state/hyprdesk/hyprdesk.log` (`hyprdesk logs [-f]`).
+  `hyprdesk.service` remains for one version and only runs `hyprdesk start`.
+  Sleep, power off and inhibitors go through logind or elogind. Machine
+  services (Avahi, RustDesk, the firewall state) go through one crate,
+  `crates/hyprdesk-hote`, with one file per init system; `tests/init_confine.rs`
+  fails if a command of an init system is run from anywhere else. The GPU
+  driver kept for boot is a service of the machine, `hyprdesk-gpu`: a systemd
+  unit, or `/etc/init.d/hyprdesk-gpu` on OpenRC, started before the login
+  screen. The hyprdesk login screen works with both.
+  Setting the time zone needs `timedate1` (`openrc-settingsd` on OpenRC). `hyprdesk doctor`
+  shows all this under “Host system”; without a session bus, start Hyprland
+  with `dbus-run-session start-hyprland`.
+- **HyprPerf's groups have two engines.** The kernel wants a single writer per
+  cgroup, so where systemd runs, limits go through its user manager. Elsewhere
+  HyprPerf writes to `/sys/fs/cgroup` itself
+  (`crates/hyprdesk-perfmon/src/natif.rs`). elogind keeps a whole session in
+  one cgroup owned by root: `hyprdesk-helper cgroup delegate` gives it to its
+  user (the directory, `cgroup.procs`, `cgroup.threads` and
+  `cgroup.subtree_control`; the limits of the session itself stay with root).
+  The verb takes no argument: the user comes from pkexec, the session from the
+  kernel, and elogind must agree that one owns the other. The daemon asks at
+  startup, only if polkit grants it without a password. The session then moves
+  to `session-<id>.scope`, next to `app.slice` and your groups. Needs cgroups
+  v2 (`rc_cgroup_mode="unified"`, the default of OpenRC), elogind and polkit.
 - **Nothing blocks rendering.** Hyprland calls that move windows go through
   a sequential actor. Widget data is collected off the UI thread, and only
   while the desktop is visible. External commands run with a time limit, a
@@ -314,7 +341,7 @@ already holds it, so your existing setup stays in charge.
 
 `hyprdesk doctor` lists every external tool, what depends on it, and the
 package that provides it. The list comes from
-[`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/packaging/dependances.tsv), the one table
+[`packaging/dependances.tsv`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/packaging/dependances.tsv), the one table
 the install and update scripts read and the packages follow. A missing tool never prevents startup: only the
 feature that relies on it stays inactive. When a service is held elsewhere,
 Settings offers a ready-made request so the assistant can find where it is
@@ -332,8 +359,8 @@ so that a plugin can neither block it nor unlock it:
   `sessionlockev` for that (`vendor/sessionlockev/HYPRDESK.md`);
 - it moves itself into its **own systemd scope**
   (`hyprdesk-lock-<pid>.scope`) before anything else. Started by hypridle,
-  it would otherwise live in the cgroup of `hyprdesk.service`, and an
-  update or a restart of the service would kill it, leaving Hyprland locked
+  it would otherwise live in the cgroup of `hyprdesk.service` where that
+  service is still used, and an update or a restart would kill it, leaving Hyprland locked
   with no screen to unlock it. Without a systemd user instance, it stays
   where it is: locking comes first;
 - it is a separate binary with **no Lua**. It reads values the daemon has
@@ -390,7 +417,7 @@ without greetd. It offers suspend, restart and shut down.
 It shows the login manager in use and the pieces greetd needs, then does
 each system step through `pkexec hyprdesk greeter setup <action>`:
 
-- `packages` installs greetd and cage;
+- `packages` installs greetd, and cage when Hyprland is missing;
 - `install` makes greetd start a hyprdesk **installed as root**:
   `/usr/bin/hyprdesk` from the package, else `/usr/local/bin/hyprdesk` put
   there by `scripts/install.sh --from-source`, never the binary in
@@ -413,6 +440,15 @@ each system step through `pkexec hyprdesk greeter setup <action>`:
   piece is missing;
 - `restore` goes back to the previous manager. From a console:
   `sudo hyprdesk greeter setup restore`.
+
+On OpenRC, the same steps use the runlevel `default`. hyprdesk writes
+`/etc/init.d/greetd` when the distribution did not: on Artix, `greetd-openrc`
+and `sddm-openrc` exclude each other, so installing the first would remove the
+way back. greetd gets terminal 7, or the next one without a `getty`. A machine
+that had no login manager goes back to its console login. When the login does
+not open a session bus, the greeter starts the session with
+`dbus-run-session`. On Gentoo, hyprdesk sets `DISPLAYMANAGER` in
+`/etc/conf.d/display-manager` (covered by tests, not tried on a real machine).
 
 ## Keyring: myMFA
 
@@ -517,7 +553,7 @@ name, a number, a list, or `"*"`.
 
 | Area | Keys |
 |---|---|
-| Desktop | `mode` (`"opaque"`/`"glass"`), `glass_opacity`, `background`, `show_on` (`"all"`/`"focused"`/`"primary"`), `primary`, `float_launched`, `focus` (`mode` `"hyprland"`/`"click"`/`"mouse"`, `threshold`, `swallow_click`, `on_activate`, `on_close` `"next"`/`"cursor"`/`"recent"` — full desktop only), `icon_scope` (`"global"`/`"screen"`/`"workspace"`), `icon_double_click`, `forced_modes`, `desktop_files` (Desktop folder and Trash as icons) |
+| Desktop | `mode` (`"opaque"`/`"glass"`), `glass_opacity`, `background`, `show_on` (`"all"`/`"focused"`/`"primary"`), `primary`, `float_launched`, `focus` (`mode` `"hyprland"`/`"click"`/`"mouse"`, `threshold`, `swallow_click`, `on_activate`, `on_close` `"next"`/`"cursor"`/`"recent"` — full desktop only, `full_desktop_style = "custom"`), `window_profile` (`"hyprland"`/`"windows"`/`"macos"`), `full_desktop_style` (`"windows"`/`"macos"`/`"custom"`), `desktop_styles` (`windows`/`macos` = `{ focus, hyprbars, edges }`, your changes to a style), `hyprbars_exclude` (list of window classes without a title bar), `icon_scope` (`"global"`/`"screen"`/`"workspace"`), `icon_double_click`, `forced_modes`, `desktop_files` (Desktop folder and Trash as icons) |
 | Grid and icons | `grid = { cell, gap, margin, icon_size }`, `icon_theme`, `icon_pack`, `icon_pack_accent` |
 | Look | `theme = { name, fg, bg, accent, effects = { bar, menus, launcher, settings, widgets } }` (each effect: `opacity`, `blur`), `font`, `font_size`, `app_themes` (applications that follow hyprdesk's theme, `kitty`…: all of them by default, `{}` for none) |
 | Motion | `transition` (`"fade"`/`"slide"`/`"none"`), `fade_ms`, `crossfade_ms`, `fx` (Hyprland animations, curves and decoration, as `hl.config` keys) |
@@ -526,7 +562,7 @@ name, a number, a list, or `"*"`.
 | Workspaces and layouts | `workspaces` (1 to 30, or `false`), `workspace_monitors`, `layout` (`dwindle`, `master`, `scrolling`, `monocle`, `grid`, `columns`, `rows`, `centered`, `lua:<name>`), `layout_workspaces`, `dwindle`, `master`, `scrolling` |
 | Keys | `keys = { toggle, launcher, hide, settings, lock, leave, switch, search, search_desktop, overview, media, take }` (`false` disables a key; `search` is `SUPER + R`; `search_desktop` replaces it on the full desktop; `take` lists `hyprland.lua` combinations hyprdesk unbinds and uses — given back when removed), `suspend_binds`, `overview_command` (a Hyprland plugin's overview, such as hyprexpo or Hyprspace; otherwise hyprdesk's switcher, which stays open until you click, press Enter or Escape) |
 | Session | `autostart`, `clipboard_history`, `index_paths` (roots of the `:f` file index; default: home and mounted volumes), `index_exclude` (folder names skipped, on top of the defaults), `index_interval` (safety rescan, seconds), `index_max_watches` (inotify watch cap; 0: half the kernel limit), `index_resources` (`minimal`, `low` by default, `normal`: threads, CPU and disk priority of the index daemon), `index_storage` (`auto` by default: in memory while it fits in half of the daemon's budget and of the available memory, otherwise a file-backed index queried in place; `ram`, `disk`), `index_autostart` (index daemon started with hyprdesk; `false`: on the first `:f`), `idle_manage`, `idle_dim`, `idle_lock`, `idle_dpms`, `idle_suspend`, `idle_wake_volume` (screens turned off by `hyprdesk screens-off` come back on when the volume changes), `lock_fingerprint`, `update_commands`, `self_update` (hyprdesk installed from a cloned repository: `notify` by default, a notification when GitHub publishes a newer release; `install`: `scripts/update.sh --yes` run on its own; `off`), `self_update_hours` (hours between two checks, 24 by default) |
-| Screens | `screen_zones` (screens split into zones), `screen_colors` (brightness, contrast, gamma and channels of each screen), `panorama` (strip screens and their pages: see [`PANORAMA.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/docs/PANORAMA.md), in French) |
+| Screens | `screen_zones` (screens split into zones), `screen_colors` (brightness, contrast, gamma and channels of each screen), `panorama` (strip screens and their pages: see [`PANORAMA.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PANORAMA.md), in French) |
 | Plugins | `plugin_options = { [plugin] = { option = value } }`: defaults for every instance |
 | Interface | `language` (`"auto"`/`"fr"`/`"en"`), `advanced_settings`, `tour_seen` |
 
@@ -584,7 +620,8 @@ hd.on("workspace", function(e) print(e.monitor, e.workspace) end)
 
 Helpers available in the config and in plugins: `hd.spawn(cmd)` (launch
 through Hyprland, without waiting), `hd.exec(cmd)` (run a command and return
-its stdout), `hd.exe` (path of the running hyprdesk binary),
+its stdout), `hd.has(prog, …)` (first of these programs installed, or
+`nil`: ask before `hd.exec`, where a missing program is an error), `hd.exe` (path of the running hyprdesk binary),
 `hd.t(text)` and `hd.lang()` (interface language), and `hd.version`.
 
 ## Widget plugins
@@ -725,7 +762,7 @@ bash scripts/package.sh             # .deb, .rpm and Arch packages (nfpm), built
 - Interface strings: French is the source language and serves as the key, as
   in gettext, and `locales/en.toml` holds the English catalog. The
   `catalogue_complet` test fails if any marked string has no translation.
-- Visual language and motion rules: [`DESIGN.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.3.5/DESIGN.md) (in French).
+- Visual language and motion rules: [`DESIGN.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/DESIGN.md) (in French).
   The default interface font is
   [Mindlog](https://github.com/jacquesh82/mindlog.fonts), embedded in the
   binary, so no Fontconfig cache is needed. Five weights, from Light to Bold.
