@@ -1,8 +1,8 @@
-> Generated from [`docs/PLUGINS.en.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PLUGINS.en.md) at v0.5.0. Edit it in the repository: this page is rewritten at each release.
+> Generated from [`docs/PLUGINS.en.md`](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/PLUGINS.en.md) at v0.5.1. Edit it in the repository: this page is rewritten at each release.
 
 # Design — packages, widgets and launcher
 
-*[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PLUGINS.md)*
+*[Version française](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/PLUGINS.md)*
 
 hyprdesk is split into **packages**: each configurable feature (desktop,
 icons, launcher, wallpaper, widgets, bar, screens, workspaces, effects) is a

@@ -1,8 +1,8 @@
-**[hyprdesk](Home)** 0.5.0
+**[hyprdesk](Home)** 0.5.1
 
 **Getting started**
 - [Installation](Installation)
-- [What's new in 0.5.0](Release-Notes-0.5.0)
+- [What's new in 0.5.1](Release-Notes-0.5.1)
 - [Compatibility](Compatibility)
 - [Troubleshooting](Troubleshooting)
 
@@ -16,5 +16,5 @@
 
 **Links**
 - [Releases](https://github.com/jacquesh82/hyprdesk/releases)
-- [Changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/CHANGELOG.md)
+- [Changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/CHANGELOG.md)
 - [Issues](https://github.com/jacquesh82/hyprdesk/issues)

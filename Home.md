@@ -36,18 +36,23 @@ GTK, Qt, Electron and Flatpak apps find their dialogs and services in place.
 `hyprdesk doctor` shows who holds each interface in your session; see
 [Compatibility](Compatibility#freedesktoporg-standards).
 
-## Current release: 0.5.0
+## Current release: 0.5.1
 
-hyprdesk runs without systemd, on OpenRC with elogind. Two applications join
-it, HyprNote (a notepad for plain text and Markdown) and HyprCalc (a
+The packages start on Arch and Fedora again, full desktop mode installs on
+OpenRC, and the desktop recovers by itself after a failed wake-up from
+suspend.
+
+Since 0.5, hyprdesk runs without systemd, on OpenRC with elogind. Two
+applications joined it, HyprNote (a notepad for plain text and Markdown) and HyprCalc (a
 scientific calculator with graphs). In full desktop, windows can behave the
 Windows 11 or the macOS way, with matching title bars and snapping. HyprTerm
 gains profiles, plugins and images, HyprFiles behavior profiles and video
 thumbnails, and the Panorama a YouTube module.
 
+[What's new in 0.5.1](Release-Notes-0.5.1) ·
 [What's new in 0.5.0](Release-Notes-0.5.0) ·
-[Download](https://github.com/jacquesh82/hyprdesk/releases/tag/v0.5.0) ·
-[Full changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/CHANGELOG.md)
+[Download](https://github.com/jacquesh82/hyprdesk/releases/tag/v0.5.1) ·
+[Full changelog](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/CHANGELOG.md)
 
 ## Start here
 
@@ -63,11 +68,11 @@ thumbnails, and the Panorama a YouTube module.
 - [Advanced guide](Advanced-Guide): architecture and the configuration reference
 - [Writing a plugin](Writing-a-Plugin) and [plugin internals](Plugin-Internals)
 - In the repository, in French for now:
-  [SDK](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/SDK.md),
-  [command socket](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/CONTROL.md),
-  [Panorama](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/PANORAMA.md),
-  [theme engine](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/THEME-ENGINE.md) and
-  [integrating an app with the theme](https://github.com/jacquesh82/hyprdesk/blob/v0.5.0/docs/THEME-CLIENT.md)
+  [SDK](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/SDK.md),
+  [command socket](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/CONTROL.md),
+  [Panorama](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/PANORAMA.md),
+  [theme engine](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/THEME-ENGINE.md) and
+  [integrating an app with the theme](https://github.com/jacquesh82/hyprdesk/blob/v0.5.1/docs/THEME-CLIENT.md)
 
 ## Programs that also run on their own
 
